@@ -1,7 +1,7 @@
 PATH
   remote: .
   specs:
-    ssh_tunnels (0.4.1)
+    ssh_tunnels (0.4.2)
       bcrypt_pbkdf (~> 1.1)
       curses (~> 1.4)
       ed25519 (~> 1.3)
