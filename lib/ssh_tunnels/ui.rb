@@ -14,6 +14,7 @@ module SshTunnels
       yellow: Curses::COLOR_YELLOW
     }.freeze
     ESCAPE = [27, "\e"].freeze
+    REDRAW = [12, "\f", Curses::KEY_RESIZE].freeze
 
     def initialize(config, user, passphrase)
       @config = config
@@ -150,9 +151,9 @@ module SshTunnels
     end
 
     def usage_message
-      return "No tunnels configured. Press 'q' to quit." if @tunnels.empty?
+      return "No tunnels configured. Esc to redraw. Press 'q' to quit." if @tunnels.empty?
 
-      "[1-#{IDENTIFIERS[@tunnels.size - 1]}] to connect/disconnect. Press 'q' to quit."
+      "[1-#{IDENTIFIERS[@tunnels.size - 1]}] to connect/disconnect. Esc to redraw. Press 'q' to quit."
     end
 
     # Output captured from the standard error stream (a backtrace, usually) is
@@ -190,8 +191,7 @@ module SshTunnels
     end
 
     def process_input(input)
-      raise UserQuit if input == 'q'
-      return @stderr_capture.clear if ESCAPE.include?(input)
+      return if command?(input)
       return status("Unrecognized input: #{input}") unless input.is_a?(String) && input =~ /\A[0-9a-zA-Z]\Z/
 
       index = IDENTIFIERS.index(input)
@@ -199,6 +199,29 @@ module SshTunnels
       return status("Unrecognized tunnel: #{input}") if tunnel.nil?
 
       toggle_tunnel(tunnel)
+    end
+
+    # Handles keys that are not tunnel identifiers. Returns true if handled.
+    def command?(input)
+      raise UserQuit if input == 'q'
+
+      if ESCAPE.include?(input)
+        @stderr_capture.clear
+        redraw
+      elsif REDRAW.include?(input)
+        redraw
+      else
+        return false
+      end
+      true
+    end
+
+    # Clearing the window makes the next refresh repaint the whole terminal,
+    # removing stray characters left behind by a resize or by output written
+    # directly to the terminal. The next loop iteration draws everything again.
+    def redraw
+      window.clear
+      @status_time = nil
     end
 
     def toggle_tunnel(tunnel)

@@ -117,6 +117,10 @@ The configuration file is checked once a second while the app is running. Saving
 
 Anything written to the standard error stream while the app is running (a backtrace from a failed connection, for example) is captured and shown below the tunnel list. Press `Esc` to clear it. Only the most recent output is kept.
 
+## Redrawing the screen
+
+Press `Esc` (or `Ctrl-L`) to clear and redraw the screen if stray characters appear. `Esc` also clears any error output. The screen is redrawn automatically when the terminal is resized.
+
 ## Contributing
 
 Pull requests are welcome.
