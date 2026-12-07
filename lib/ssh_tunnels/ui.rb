@@ -48,7 +48,9 @@ module SshTunnels
       close_screen
       puts error unless error.nil?
       puts 'Shutting down connections.'
-      @tunnels.select(&:active?).each(&:shutdown)
+      active = @tunnels.select(&:active?)
+      active.each(&:disconnect)
+      active.each(&:shutdown)
       puts 'Shutdown complete.'
     end
 
@@ -138,6 +140,7 @@ module SshTunnels
 
     def tunnel_marker(tunnel)
       return 'removed from config, disconnect to clear' if tunnel.removed?
+      return "retrying in #{tunnel.retry_in}s, attempt #{tunnel.failures + 1}" if tunnel.retrying?
       return 'config changed, reconnect to apply' if tunnel.changed?
 
       nil
@@ -232,6 +235,7 @@ module SshTunnels
     end
 
     def tunnel_color(tunnel)
+      return color(:yellow) if tunnel.connecting?
       return color(:red) if tunnel.error
 
       tunnel.active? ? color(:green) : color(:blue)

@@ -103,6 +103,20 @@ tunnels:
     remote: 8080
 ```
 
+## Connecting
+
+Connections are made in the background, so the screen stays responsive while several tunnels connect at once. A tunnel is shown in yellow while connecting, green once connected and red if the connection failed or dropped. Press the tunnel's key while it is connecting to cancel. A connection attempt gives up after 10 seconds.
+
+The SSH key passphrase is entered once at startup. A wrong passphrase is reported as a connection error rather than prompting again.
+
+### Retrying
+
+A tunnel that fails to connect or drops because of a network problem (gateway unreachable, connection refused or reset, timeout, local port in use) is retried automatically. The wait between attempts starts at 2 seconds and doubles after each failure in a row, up to 60 seconds. The tunnel is marked `retrying in Ns, attempt n` while waiting. Press the tunnel's key to stop retrying.
+
+Errors that a retry cannot fix, such as a rejected key or a changed host key, are not retried: the tunnel stays red until connected again by hand.
+
+A retry uses the latest configuration, so fixing a tunnel's settings in the configuration file takes effect on the next attempt.
+
 ## Live reload
 
 The configuration file is checked once a second while the app is running. Saving a change updates the tunnel list in place, so there is no need to quit and reconnect:
