@@ -18,6 +18,11 @@ OptionParser.new do |opts|
   opts.on('-c', '--config PATH', 'Configuration file path') do |config|
     options[:config_path] = config
   end
+
+  opts.on('-p', '--[no-]passphrase',
+          'Always (or never) ask for the SSH key passphrase (default: ask only if needed)') do |ask|
+    options[:passphrase] = ask
+  end
 end.parse!
 
 config_path = options.fetch(:config_path, File.expand_path('~/.ssh_tunnels.yml'))
@@ -31,9 +36,13 @@ rescue SshTunnels::ConfigError => e
 end
 
 user = ENV.fetch('USER')
-print 'Enter SSH key passphrase (leave blank if not required): '
-passphrase = $stdin.noecho(&:gets).chomp
-puts
+ask = options.fetch(:passphrase) { SshTunnels::PassphraseCheck.needed_for?(config.gateway_hosts) }
+
+if ask
+  print 'Enter SSH key passphrase (leave blank if not required): '
+  passphrase = $stdin.noecho(&:gets).chomp
+  puts
+end
 
 begin
   ui = SshTunnels::UI.new(config, user, passphrase)

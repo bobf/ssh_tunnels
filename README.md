@@ -107,7 +107,11 @@ tunnels:
 
 Connections are made in the background, so the screen stays responsive while several tunnels connect at once. A tunnel is shown in yellow while connecting, green once connected and red if the connection failed or dropped. Press the tunnel's key while it is connecting to cancel. A connection attempt gives up after 10 seconds.
 
-The SSH key passphrase is entered once at startup. A wrong passphrase is reported as a connection error rather than prompting again.
+### Passphrase
+
+The SSH key passphrase is asked for once at startup, and only if needed: that is, if a key file used for a gateway is encrypted and not already loaded in `ssh-agent`. Key files are those set by `IdentityFile` in `~/.ssh/config` for each gateway host, or the default `~/.ssh/id_*` files.
+
+Use `--passphrase` (`-p`) to always ask, or `--no-passphrase` to never ask. A wrong or missing passphrase is reported as a connection error rather than prompting again.
 
 ### Retrying
 

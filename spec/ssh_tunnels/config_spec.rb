@@ -116,4 +116,24 @@ RSpec.describe SshTunnels::Config do
       expect(config.mtime).to be_nil
     end
   end
+
+  describe '#gateway_hosts' do
+    it 'lists the default and named gateway hosts once each' do
+      write(<<~YAML)
+        default_gateway:
+          host: gw
+        gateways:
+          aws:
+            host: 10.0.0.1
+          same:
+            host: gw
+        tunnels:
+          db:
+            host: db.internal
+            remote_port: 5432
+      YAML
+
+      expect(load.gateway_hosts).to eq(%w[gw 10.0.0.1])
+    end
+  end
 end

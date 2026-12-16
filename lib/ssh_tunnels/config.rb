@@ -36,6 +36,11 @@ module SshTunnels
       end
     end
 
+    # Hosts of the default gateway and every named gateway.
+    def gateway_hosts
+      ([default_gateway] + gateways.values).compact.filter_map { |gateway| gateway['host'] }.uniq
+    end
+
     private
 
     def validate
